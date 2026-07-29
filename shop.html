@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop My Picks — Neha Mishra</title>
+<meta name="description" content="Products Neha Mishra recommends — Amazon finds, Meesho picks, and brand collaborations, all in one place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+  .disclosure{
+    background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 20px; font-family:var(--mono); font-size:12px; color:var(--ink-soft); line-height:1.7; margin-top:30px;
+  }
+
+  .shop-filters{ display:flex; gap:10px; flex-wrap:wrap; margin:40px 0 34px; }
+  .filter-btn{
+    background:var(--white); border:1px solid var(--line); color:var(--ink-soft);
+    font-family:var(--mono); font-size:12.5px; padding:9px 18px; border-radius:999px; cursor:pointer;
+  }
+  .filter-btn.active{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+  .shop-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  @media(max-width:900px){ .shop-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:620px){ .shop-grid{ grid-template-columns:1fr; } }
+
+  .product-card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+    display:flex; flex-direction:column; transition:transform 0.2s ease;
+  }
+  .product-card:hover{ transform:translateY(-5px); }
+  .product-thumb{
+    aspect-ratio:1/1; background:var(--paper-2); position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .product-thumb img{ width:100%; height:100%; object-fit:cover; }
+  .product-thumb .tag{
+    position:absolute; top:12px; left:12px; background:var(--white); font-family:var(--mono);
+    font-size:10px; letter-spacing:1px; text-transform:uppercase; padding:5px 10px; border-radius:999px; color:var(--coral);
+  }
+  .product-info{ padding:18px 20px 22px; display:flex; flex-direction:column; gap:10px; flex:1; }
+  .product-info h3{ font-size:16.5px; line-height:1.4; font-family:var(--body); font-weight:700; }
+  .product-price{ font-family:var(--mono); font-size:13.5px; color:var(--ink-soft); }
+  .product-info .btn{ margin-top:auto; justify-content:center; padding:11px 20px; font-size:13.5px; }
+
+  #empty-state{
+    text-align:center; padding:60px 20px; color:var(--ink-soft); font-family:var(--mono); font-size:13.5px;
+    border:1px dashed var(--line); border-radius:var(--radius); background:var(--white);
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= NAV ================= -->
+  <div id="topnav">
+    <div class="wrap inner">
+      <a href="index.html" class="logo">Neha <span>Mishra</span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="shop.html" class="active">Shop</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <a href="contact.html" class="nav-cta">Work With Me</a>
+      <button id="nav-toggle" aria-label="Menu">☰</button>
+    </div>
+  </div>
+
+  <!-- ================= PAGE HEAD ================= -->
+  <section class="page-head wrap">
+    <div class="eyebrow">SHOP MY PICKS</div>
+    <h1>Things I use,<br>love &amp; <span>recommend</span></h1>
+    <p class="lede">Amazon finds, Meesho picks, and brand collaborations I've worked with — all in one place. Tap any product to shop it.</p>
+    <div class="disclosure">
+      Disclosure: This page contains affiliate links (including the Amazon Associates programme). If you buy something through one of these links, I may earn a small commission — at no extra cost to you. I only share products I genuinely use or trust.
+    </div>
+  </section>
+
+  <!-- ================= FILTERS + GRID ================= -->
+  <section class="wrap" style="padding-top:10px;">
+    <div class="shop-filters" id="shop-filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <!-- More category buttons are added automatically once products exist -->
+    </div>
+
+    <div class="shop-grid" id="shop-grid">
+      <div id="empty-state">
+        Loading picks...
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div class="wrap footer-row">
+      <a href="index.html" class="logo">Neha <span style="color:var(--coral);">Mishra</span></a>
+      <div class="footer-socials">
+        <a href="https://www.youtube.com/@lifewithnehamishra" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/life_with_neha_mishra_/" target="_blank" rel="noopener">Instagram</a>
+        <a href="#" target="_blank" rel="noopener">Facebook</a>
+        <a href="#" target="_blank" rel="noopener">Telegram</a>
+      </div>
+      <div class="footer-copy">© 2026 Neha Mishra. All rights reserved.</div>
+    </div>
+  </footer>
+
+<script>
+  // Mobile nav toggle
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.querySelector('#topnav nav');
+  toggle.addEventListener('click', () => {
+    nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+    nav.style.cssText += 'position:absolute; top:76px; left:0; right:0; background:#FBF3EA; flex-direction:column; padding:20px 28px; border-bottom:1px solid rgba(35,32,28,0.12);';
+  });
+
+  /* ============================================================
+     PRODUCTS — loaded from Firebase Firestore (same project as
+     reviews). Paste the SAME config used in contact.html / admin.html.
+     ============================================================ */
+  const firebaseConfig = {
+    apiKey: "PASTE_YOUR_API_KEY",
+    authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+    projectId: "PASTE_YOUR_PROJECT_ID",
+    storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+    messagingSenderId: "PASTE_YOUR_SENDER_ID",
+    appId: "PASTE_YOUR_APP_ID"
+  };
+  const fbReady = !firebaseConfig.apiKey.includes('PASTE_YOUR');
+  const grid = document.getElementById('shop-grid');
+  const filtersBar = document.getElementById('shop-filters');
+  let allProducts = [];
+  let currentFilter = 'all';
+
+  const CATEGORY_LABELS = {
+    amazon: 'Amazon Finds',
+    meesho: 'Meesho Picks',
+    brand: 'Brand Collabs',
+    other: 'More Picks'
+  };
+
+  function labelFor(cat){ return CATEGORY_LABELS[cat] || (cat ? cat.charAt(0).toUpperCase()+cat.slice(1) : 'Pick'); }
+
+  function renderFilters(){
+    const cats = [...new Set(allProducts.map(p => p.category || 'other'))];
+    filtersBar.innerHTML = `<button class="filter-btn ${currentFilter==='all'?'active':''}" data-filter="all">All</button>`;
+    cats.forEach(cat => {
+      filtersBar.innerHTML += `<button class="filter-btn ${currentFilter===cat?'active':''}" data-filter="${cat}">${labelFor(cat)}</button>`;
+    });
+    filtersBar.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => { currentFilter = btn.dataset.filter; renderFilters(); renderGrid(); });
+    });
+  }
+
+  function renderGrid(){
+    const items = currentFilter === 'all' ? allProducts : allProducts.filter(p => (p.category || 'other') === currentFilter);
+    if(items.length === 0){
+      grid.innerHTML = '<div id="empty-state">No picks here yet — check back soon!</div>';
+      return;
+    }
+    grid.innerHTML = '';
+    items.forEach(p => {
+      const card = document.createElement('a');
+      card.className = 'product-card';
+      card.href = p.url;
+      card.target = '_blank';
+      card.rel = 'noopener sponsored nofollow';
+      const img = p.image
+        ? `<img src="${p.image}" alt="${(p.title||'Product').replace(/"/g,'')}" loading="lazy" onerror="this.parentElement.innerHTML='📦'">`
+        : '📦';
+      card.innerHTML = `
+        <div class="product-thumb">
+          <span class="tag">${labelFor(p.category)}</span>
+          ${img}
+        </div>
+        <div class="product-info">
+          <h3>${(p.title || 'View product').replace(/</g,'&lt;')}</h3>
+          ${p.price ? `<div class="product-price">${p.price}</div>` : ''}
+          <span class="btn btn-solid">Shop Now →</span>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  if(fbReady){
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    db.collection('products').orderBy('timestamp','desc').get().then(snapshot => {
+      allProducts = [];
+      snapshot.forEach(doc => allProducts.push({ id: doc.id, ...doc.data() }));
+      renderFilters();
+      renderGrid();
+    }).catch(err => {
+      console.error(err);
+      grid.innerHTML = '<div id="empty-state">Could not load picks right now.</div>';
+    });
+  } else {
+    grid.innerHTML = '<div id="empty-state">Shop isn\'t connected yet. Paste your Firebase config in shop.html to go live — see admin.html to start adding products.</div>';
+  }
+</script>
+
+</body>
+</html>
