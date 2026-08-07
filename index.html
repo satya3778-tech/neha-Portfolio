@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neha Mishra — Content Creator & Video Editor</title>
+<meta name="description" content="Neha Mishra — Content Creator & Video Editor. Family vlogs, lifestyle content, product reviews, and professional video editing for clients.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+
+  /* ============================================================
+     HOW TO EDIT THIS SITE:
+     Search for [PLACEHOLDER] text in square brackets and swap in
+     your real info. Search "PASTE_YOUR" to find the two setup
+     spots (contact form endpoint). Photos: name your files
+     "profile.jpg" and put them in the same folder as this file.
+     ============================================================ */
+
+  :root{
+    --paper:      #FBF3EA;
+    --paper-2:    #F4E9DC;
+    --ink:        #23201C;
+    --ink-soft:   #6B6459;
+    --amber:      #E2A33B;
+    --coral:      #E8604C;
+    --plum:       #6E3B4F;
+    --line:       rgba(35,32,28,0.12);
+    --white:      #FFFFFF;
+    --display: 'Fraunces', serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --radius: 14px;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; scroll-padding-top:90px; }
+  body{ background:var(--paper); color:var(--ink); font-family:var(--body); overflow-x:hidden; }
+  a{ color:inherit; text-decoration:none; }
+  img{ max-width:100%; display:block; }
+  ::selection{ background:var(--amber); color:var(--ink); }
+  .wrap{ max-width:1160px; margin:0 auto; padding:0 28px; }
+  section{ padding:100px 0; scroll-margin-top:90px; }
+  h1,h2,h3{ font-family:var(--display); font-weight:600; letter-spacing:-0.01em; }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--coral); display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .eyebrow::before{ content:''; width:22px; height:1px; background:var(--coral); }
+
+  /* ---------------- NAV ---------------- */
+  #topnav{
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    background:rgba(251,243,234,0.88); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  #topnav .inner{ display:flex; align-items:center; justify-content:space-between; height:76px; }
+  .logo{ font-family:var(--display); font-size:21px; font-weight:600; }
+  .logo span{ color:var(--coral); }
+  #topnav nav{ display:flex; gap:34px; }
+  #topnav nav a{ font-size:14px; font-weight:500; color:var(--ink-soft); }
+  #topnav nav a:hover{ color:var(--ink); }
+  .nav-cta{
+    background:var(--ink); color:var(--paper); padding:10px 22px; border-radius:999px;
+    font-size:13.5px; font-weight:600;
+  }
+  .nav-cta:hover{ background:var(--coral); color:var(--white); }
+  #nav-toggle{ display:none; background:none; border:none; font-size:24px; cursor:pointer; }
+  @media(max-width:860px){
+    #topnav nav, #topnav .nav-cta{ display:none; }
+    #nav-toggle{ display:block; }
+  }
+
+  /* ---------------- HERO ---------------- */
+  #hero{ padding:170px 0 90px; }
+  #about{ scroll-margin-top:88px; }
+  .hero-grid{ display:grid; grid-template-columns:1.15fr 0.85fr; gap:60px; align-items:center; }
+  @media(max-width:900px){ .hero-grid{ grid-template-columns:1fr; } }
+  .role-tag{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--mono); font-size:12.5px; letter-spacing:1px;
+    background:var(--white); border:1px solid var(--line); border-radius:999px;
+    padding:7px 16px 7px 12px; margin-bottom:26px;
+  }
+  .role-tag .dot{ width:7px; height:7px; border-radius:50%; background:var(--coral); animation:blink 1.6s infinite; }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+  #hero h1{ font-size:clamp(40px,6vw,68px); line-height:1.04; margin-bottom:22px; }
+  #hero h1 .rotate{ color:var(--coral); border-bottom:3px solid var(--amber); }
+  #hero p.lede{ font-size:16.5px; color:var(--ink-soft); line-height:1.7; max-width:480px; margin-bottom:34px; }
+  .hero-ctas{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:36px; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; padding:14px 26px; border-radius:999px;
+    font-size:14.5px; font-weight:600; transition:transform 0.15s ease, background 0.15s ease;
+  }
+  .btn-solid{ background:var(--ink); color:var(--paper); }
+  .btn-solid:hover{ background:var(--coral); color:var(--white); transform:translateY(-2px); }
+  .btn-outline{ border:1.5px solid var(--ink); color:var(--ink); }
+  .btn-outline:hover{ background:var(--ink); color:var(--paper); transform:translateY(-2px); }
+  .hero-socials{ display:flex; gap:16px; }
+  .hero-socials a{
+    width:40px; height:40px; border-radius:50%; border:1px solid var(--line); background:var(--white);
+    display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:11px; font-weight:600;
+    color:var(--ink-soft);
+  }
+  .hero-socials a:hover{ color:var(--coral); border-color:var(--coral); }
+
+  .hero-photo{ position:relative; }
+  .hero-photo .frame{
+    position:relative; aspect-ratio:4/5; border-radius:20px; overflow:hidden;
+    background:linear-gradient(150deg,var(--paper-2),#E9DAC6);
+  }
+  .hero-photo img{ width:100%; height:100%; object-fit:cover; }
+  .corner{ position:absolute; width:22px; height:22px; border:2.5px solid var(--amber); }
+  .corner.tl{ top:-8px; left:-8px; border-right:none; border-bottom:none; border-radius:6px 0 0 0; }
+  .corner.br{ bottom:-8px; right:-8px; border-left:none; border-top:none; border-radius:0 0 6px 0; }
+  .rec-badge{
+    position:absolute; bottom:18px; left:18px; background:rgba(35,32,28,0.85); color:var(--white);
+    font-family:var(--mono); font-size:11px; padding:7px 12px; border-radius:999px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .rec-badge .dot{ width:7px; height:7px; border-radius:50%; background:#FF5B4E; animation:blink 1.6s infinite; }
+
+  /* ---------------- QUICK INFO STRIP ---------------- */
+  .info-strip{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:30px 34px; display:flex; flex-wrap:wrap; gap:30px; justify-content:space-between;
+    margin-bottom:48px; position:relative; z-index:2;
+  }
+  .info-item .k{ font-family:var(--mono); font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px; }
+  .info-item .v{ font-size:15px; font-weight:600; }
+
+  /* ---------------- ABOUT ---------------- */
+  .about-grid{ display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start; }
+  @media(max-width:860px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-grid h2{ font-size:clamp(30px,4vw,44px); margin-bottom:22px; }
+  .about-grid p{ font-size:15.5px; line-height:1.8; color:var(--ink-soft); margin-bottom:16px; }
+  .facts{ display:flex; flex-direction:column; gap:14px; margin-top:10px; }
+  .fact-row{ display:flex; gap:12px; align-items:flex-start; font-size:14.5px; }
+  .fact-row .chk{ color:var(--coral); font-weight:700; }
+
+  /* ---------------- WHAT I DO ---------------- */
+  #services{ background:var(--paper-2); }
+  .services-head{ text-align:center; max-width:560px; margin:0 auto 56px; }
+  .services-head h2{ font-size:clamp(30px,4vw,44px); margin-bottom:14px; }
+  .services-head p{ color:var(--ink-soft); font-size:15px; }
+  .service-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+  @media(max-width:860px){ .service-grid{ grid-template-columns:1fr; } }
+  .service-card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:32px 28px; transition:transform 0.2s ease;
+  }
+  .service-card:hover{ transform:translateY(-5px); }
+  .service-card .ic{
+    width:46px; height:46px; border-radius:12px; background:var(--paper);
+    display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:20px;
+  }
+  .service-card h3{ font-size:19px; margin-bottom:10px; }
+  .service-card p{ font-size:14px; color:var(--ink-soft); line-height:1.6; }
+
+  /* ---------------- FEATURED WORK ---------------- */
+  .work-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:20px; flex-wrap:wrap; gap:16px; }
+  .work-head h2{ font-size:clamp(30px,4vw,44px); }
+  .work-sub{ font-family:var(--mono); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--ink-soft); margin:44px 0 22px; }
+  .work-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+  @media(max-width:760px){ .work-grid{ grid-template-columns:1fr; } }
+  .work-card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+    transition:transform 0.2s ease;
+  }
+  .work-card:hover{ transform:translateY(-5px); }
+  .work-thumb{
+    aspect-ratio:16/9; background:linear-gradient(135deg,var(--paper-2),#e4d3bd);
+    display:flex; align-items:center; justify-content:center; color:var(--ink-soft);
+    font-family:var(--mono); font-size:12px; position:relative; overflow:hidden;
+  }
+  .work-thumb img{
+    width:100%; height:100%; object-fit:cover; object-position:center; display:block;
+  }
+  .work-thumb .tag{
+    position:absolute; top:12px; left:12px; z-index:2; background:var(--white); font-family:var(--mono);
+    font-size:10px; letter-spacing:1px; padding:5px 10px; border-radius:999px; color:var(--coral);
+  }
+  .work-thumb .play-hint{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(35,32,28,0.18); z-index:1; pointer-events:none;
+  }
+  .work-thumb .play-hint span{
+    width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.92);
+    display:flex; align-items:center; justify-content:center; font-size:16px; color:var(--ink);
+  }
+  .work-info{ padding:20px 22px 24px; }
+  .work-info h3{ font-size:19px; margin-bottom:6px; }
+  .work-info .client{ font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); margin-bottom:10px; }
+  .work-info p{ font-size:13.5px; color:var(--ink-soft); line-height:1.6; }
+
+  /* ---------------- YOUTUBE SHORTS ---------------- */
+  .shorts-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, 300px);
+    justify-content:center;
+    gap:22px;
+  }
+  @media(max-width:340px){
+    .shorts-grid{ grid-template-columns:1fr; }
+    .short-card{ width:100%; max-width:300px; margin:0 auto; }
+  }
+  .short-card{
+    width:300px; background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; display:block; color:inherit; transition:transform 0.2s ease;
+  }
+  .short-card:hover{ transform:translateY(-5px); }
+  .short-thumb{
+    width:300px; height:440px; background:linear-gradient(160deg,var(--paper-2),#e4d3bd);
+    position:relative; overflow:hidden;
+  }
+  .short-thumb iframe, .short-thumb img{
+    width:100%; height:100%; border:0; display:block; object-fit:cover; object-position:center;
+  }
+  .short-thumb .tag{
+    position:absolute; top:12px; left:12px; z-index:2; background:var(--white);
+    font-family:var(--mono); font-size:10px; letter-spacing:1px; padding:5px 10px;
+    border-radius:999px; color:var(--coral);
+  }
+  .short-thumb .play-hint{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(35,32,28,0.18); z-index:1; pointer-events:none;
+  }
+  .short-thumb .play-hint span{
+    width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,0.92);
+    display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--ink);
+  }
+  .short-info{ padding:12px 14px 14px; }
+  .short-info h3{ font-size:14px; margin-bottom:4px; line-height:1.3; }
+  .short-info .meta{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); }
+  .shorts-empty{
+    grid-column:1 / -1; text-align:center; padding:40px 20px; color:var(--ink-soft);
+    font-family:var(--mono); font-size:13px; border:1px dashed var(--line); border-radius:var(--radius);
+  }
+  .shorts-view-all{ display:flex; justify-content:center; margin-top:28px; }
+
+  /* ---------------- SHOP TEASER ---------------- */
+  #shop-teaser{
+    position:relative; overflow:hidden;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(232,96,76,0.12), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 90% 80%, rgba(226,163,59,0.18), transparent 50%),
+      linear-gradient(165deg, #FBF3EA 0%, #F4E9DC 45%, #EFE0D0 100%);
+    padding:90px 0;
+  }
+  #shop-teaser .shop-teaser-inner{ text-align:center; position:relative; z-index:1; }
+  #shop-teaser h2{ font-size:clamp(28px,4vw,42px); margin-bottom:12px; }
+  #shop-teaser .shop-lead{
+    color:var(--ink-soft); font-size:15px; max-width:480px; margin:0 auto 28px; line-height:1.65;
+  }
+  .shop-preview-row{
+    display:flex; justify-content:center; align-items:flex-end; gap:14px;
+    margin:0 auto 34px; max-width:640px; min-height:140px;
+  }
+  .shop-preview-tile{
+    width:110px; height:130px; border-radius:18px; overflow:hidden;
+    background:var(--white); border:1px solid var(--line);
+    box-shadow:0 12px 28px rgba(35,32,28,0.08);
+    transition:transform 0.25s ease, box-shadow 0.25s ease;
+    animation:shopFloatA 4.5s ease-in-out infinite;
+  }
+  .shop-preview-tile:nth-child(2){ width:128px; height:150px; animation-name:shopFloatB; animation-delay:-1.2s; }
+  .shop-preview-tile:nth-child(3){ animation-name:shopFloatC; animation-delay:-2.4s; }
+  .shop-preview-tile:nth-child(4){ display:none; animation-name:shopFloatA; animation-delay:-0.6s; }
+  @media(min-width:700px){
+    .shop-preview-tile:nth-child(4){ display:block; }
+  }
+  .shop-preview-tile:hover{ transform:rotate(0deg) translateY(-8px) scale(1.04) !important; box-shadow:0 18px 36px rgba(35,32,28,0.14); }
+  .shop-preview-tile img{ width:100%; height:100%; object-fit:cover; }
+  .shop-preview-tile .ph{
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    font-size:28px; background:linear-gradient(145deg,var(--paper),var(--paper-2));
+  }
+  @keyframes shopFloatA{
+    0%,100%{ transform:rotate(-3deg) translateY(0); }
+    50%{ transform:rotate(-3deg) translateY(-7px); }
+  }
+  @keyframes shopFloatB{
+    0%,100%{ transform:rotate(0deg) translateY(-10px); }
+    50%{ transform:rotate(0deg) translateY(-18px); }
+  }
+  @keyframes shopFloatC{
+    0%,100%{ transform:rotate(3deg) translateY(0); }
+    50%{ transform:rotate(3deg) translateY(-7px); }
+  }
+  .btn-shop{
+    background:var(--coral); color:var(--white); padding:15px 30px; font-size:15px;
+    box-shadow:0 10px 24px rgba(232,96,76,0.28);
+  }
+  .btn-shop:hover{ background:var(--ink); color:var(--paper); transform:translateY(-2px); box-shadow:0 12px 28px rgba(35,32,28,0.18); }
+  .shop-teaser-note{
+    margin-top:14px; font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); letter-spacing:0.4px;
+  }
+
+  /* ---------------- CTA BANNER ---------------- */
+  .cta-banner{
+    background:var(--ink); color:var(--paper); border-radius:24px; padding:56px 48px;
+    text-align:center; margin-top:70px;
+  }
+  .cta-banner h2{ font-size:clamp(26px,4vw,38px); color:var(--paper); margin-bottom:14px; }
+  .cta-banner p{ color:#C9C2B8; max-width:480px; margin:0 auto 28px; font-size:15px; }
+
+  /* ---------------- TESTIMONIALS ---------------- */
+  #testimonials{ background:var(--paper-2); }
+  .quotes{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  @media(max-width:900px){ .quotes{ grid-template-columns:1fr; } }
+  .quote-card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:28px 26px; display:flex; flex-direction:column; gap:16px;
+  }
+  .quote-card .stars{ color:var(--amber); letter-spacing:2px; font-size:14px; }
+  .quote-card p.text{ font-size:14.5px; line-height:1.7; color:var(--ink); }
+  .quote-who{ display:flex; align-items:center; gap:12px; margin-top:auto; }
+  .quote-avatar{ width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--amber),var(--coral)); flex-shrink:0; }
+  .quote-who .name-line{ font-size:13.5px; font-weight:700; }
+  .quote-who .role-line{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); }
+  .testi-note{ text-align:center; font-family:var(--mono); font-size:12px; color:var(--ink-soft); margin-top:34px; }
+
+  /* ---------------- CONTACT ---------------- */
+  .contact-grid{ display:grid; grid-template-columns:0.8fr 1.2fr; gap:56px; align-items:stretch; }
+  @media(max-width:860px){ .contact-grid{ grid-template-columns:1fr; } }
+  .contact-info-card{
+    background:var(--ink); color:var(--paper); border-radius:var(--radius); padding:28px 24px;
+    display:flex; flex-direction:column; height:100%; box-sizing:border-box;
+  }
+  .contact-info-card h3{ color:var(--paper); font-size:20px; margin-bottom:18px; }
+  .ci-row{ margin-bottom:14px; }
+  .ci-row .k{ font-family:var(--mono); font-size:10px; letter-spacing:1px; text-transform:uppercase; color:#A79E90; margin-bottom:4px; }
+  .ci-row .v{ font-size:14px; line-height:1.4; word-break:break-word; }
+  .ci-row a{ border-bottom:1px solid rgba(251,243,234,0.3); }
+  .ci-row a:hover{ border-color:var(--amber); color:var(--amber); }
+  .direct-connect{ margin-top:auto; padding-top:18px; border-top:1px solid rgba(251,243,234,0.15); text-align:center; }
+  .connect-btns{ display:flex; flex-direction:row; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .connect-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:8px 14px; border-radius:999px; font-size:12px; font-weight:700;
+    transition:transform 0.15s ease, filter 0.15s ease;
+  }
+  .connect-btn svg{ width:14px; height:14px; flex-shrink:0; }
+  .connect-btn:hover{ transform:translateY(-2px); filter:brightness(1.06); }
+  .connect-btn.wa{ background:#25D366; color:#06110f; }
+  .connect-btn.ig{ background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af,#515bd4); color:#fff; }
+  .connect-btn.tg{ background:#29A9EA; color:#fff; }
+
+  .contact-form-card{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:28px 24px;
+    height:100%; box-sizing:border-box; display:flex; flex-direction:column;
+  }
+  #contact-form{ display:flex; flex-direction:column; gap:16px; flex:1; }
+  #contact-form label{ font-family:var(--mono); font-size:11px; letter-spacing:1px; color:var(--ink-soft); display:block; margin-bottom:7px; text-transform:uppercase; }
+  #contact-form input, #contact-form textarea{
+    width:100%; background:var(--paper); border:1px solid var(--line); border-radius:8px;
+    padding:12px 14px; color:var(--ink); font-family:var(--body); font-size:14px; resize:vertical;
+  }
+  #contact-form textarea{ flex:1; min-height:100px; }
+  #contact-form input:focus, #contact-form textarea:focus{ outline:none; border-color:var(--coral); }
+  #contact-form button{
+    align-self:flex-start; background:var(--coral); color:var(--white); border:none; border-radius:999px;
+    padding:14px 30px; font-weight:700; font-size:14.5px; cursor:pointer; transition:transform 0.15s ease;
+  }
+  #contact-form button:hover{ transform:translateY(-2px); }
+  #contact-status{ font-family:var(--mono); font-size:12px; color:var(--ink-soft); min-height:18px; }
+  #contact-status.error{ color:var(--coral); }
+
+  /* ---------------- FOOTER ---------------- */
+  footer{ border-top:1px solid var(--line); padding:40px 0; }
+  .footer-row{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+  .footer-row .logo{ font-size:17px; }
+  .footer-socials{ display:flex; gap:22px; font-size:13.5px; color:var(--ink-soft); }
+  .footer-socials a:hover{ color:var(--coral); }
+  .footer-copy{ font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .role-tag .dot, .rec-badge .dot{ animation:none; }
+  }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--coral); outline-offset:3px; }
+</style>
+</head>
+<body>
+
+  <!-- ================= NAV ================= -->
+  <div id="topnav">
+    <div class="wrap inner">
+      <a href="#hero" class="logo">Neha <span>Mishra</span></a>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#services">What I Do</a>
+        <a href="#work">Work</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="shop.html">Shop</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a href="#contact" class="nav-cta">Work With Me</a>
+      <button id="nav-toggle" aria-label="Menu">☰</button>
+    </div>
+  </div>
+
+  <!-- ================= HERO ================= -->
+  <section id="hero" class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="role-tag"><span class="dot"></span> <span id="typewriter">Content Creator</span></div>
+        <h1>Hi, I'm Neha —<br>telling <span class="rotate">real stories</span><br>on video.</h1>
+        <p class="lede">I create family &amp; lifestyle content on YouTube and Instagram, and edit videos for a growing list of clients — turning raw footage into stories people actually want to watch.</p>
+        <div class="hero-ctas">
+          <a href="#contact" class="btn btn-solid">Work With Me</a>
+          <a href="#work" class="btn btn-outline">View My Work</a>
+        </div>
+        <div class="hero-socials">
+          <!-- Update Facebook and Telegram with your real profile URLs -->
+          <a href="https://www.youtube.com/@lifewithnehamishra" target="_blank" rel="noopener" aria-label="YouTube">YT</a>
+          <a href="https://www.instagram.com/life_with_neha_mishra_/" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
+          <a href="#" target="_blank" rel="noopener" aria-label="Facebook">FB</a>
+          <!-- <a href="#" target="_blank" rel="noopener" aria-label="Telegram">TG</a> -->
+        </div>
+      </div>
+      <div class="hero-photo">
+        <div class="frame">
+          <span class="corner tl"></span>
+          <img src="Images/profile.jpg" alt="Neha Mishra">
+          <span class="corner br"></span>
+          <div class="rec-badge"><span class="dot"></span> ON AIR</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about" class="wrap">
+    <div class="info-strip">
+      <div class="info-item"><div class="k">Name</div><div class="v">Neha Mishra</div></div>
+      <div class="info-item"><div class="k">Title</div><div class="v">Content Creator &amp; Video Editor</div></div>
+      <div class="info-item"><div class="k">Email</div><div class="v">nehamishra3778@gmail.com</div></div>
+      <div class="info-item"><div class="k">Location</div><div class="v">India</div></div>
+      <div class="info-item"><div class="k">YouTube</div><div class="v">@lifewithnehamishra</div></div>
+    </div>
+    <div class="about-grid">
+      <div>
+        <div class="eyebrow">ABOUT ME</div>
+        <h2>The person behind the camera &amp; the timeline</h2>
+        <p>Hi, I'm Neha Mishra — the creator behind Life with Neha Mishra, where I share genuine family moments, parenting experiences, lifestyle content, and honest product reviews.</p>
+        <p>Alongside my own channel, I also edit videos for a small but growing list of clients — helping them turn raw footage into polished, watchable content. I'm early in this journey, and I bring the same care to every project, whether it's my own vlog or someone else's.</p>
+      </div>
+      <div>
+        <div class="facts">
+          <div class="fact-row"><span class="chk">✓</span> Content creator on YouTube &amp; Instagram</div>
+          <div class="fact-row"><span class="chk">✓</span> Video editing for a growing list of clients</div>
+          <div class="fact-row"><span class="chk">✓</span> Family, lifestyle &amp; product review content</div>
+          <div class="fact-row"><span class="chk">✓</span> Open to brand collaborations</div>
+          <div class="fact-row"><span class="chk">✓</span> [Add another fact — e.g. software you edit in]</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WHAT I DO ================= -->
+  <section id="services">
+    <div class="wrap">
+      <div class="services-head">
+        <div class="eyebrow" style="justify-content:center;">WHAT I DO</div>
+        <h2>Two sides of the same craft</h2>
+        <p>Content that connects, and edits that make raw footage watchable.</p>
+      </div>
+      <div class="service-grid">
+        <div class="service-card">
+          <div class="ic">🎬</div>
+          <h3>Content Creation</h3>
+          <p>Family vlogs, lifestyle content, shopping hauls, and honest product reviews for YouTube &amp; Instagram.</p>
+        </div>
+        <div class="service-card">
+          <div class="ic">✂️</div>
+          <h3>Video Editing (Clients)</h3>
+          <p>Editing raw footage into clean, engaging videos — YouTube long-form, Reels, and Shorts — for clients I work with.</p>
+        </div>
+        <div class="service-card">
+          <div class="ic">🤝</div>
+          <h3>Brand Collaborations</h3>
+          <p>Unboxings, sponsored reviews, and partnerships around family, lifestyle, home &amp; tech products.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURED WORK ================= -->
+  <section id="work" class="wrap">
+    <div class="work-head">
+      <div>
+        <div class="eyebrow">FEATURED WORK</div>
+        <h2>A look at what I make</h2>
+      </div>
+    </div>
+
+   <div class="work-sub">My content</div>
+<div class="work-grid">
+  <a class="work-card" href="https://www.youtube.com/watch?v=qo8P_cIj5c4" target="_blank" rel="noopener">
+    <div class="work-thumb">
+      <span class="tag">VLOG</span>
+      <img
+        src="https://i.ytimg.com/vi/qo8P_cIj5c4/hqdefault.jpg"
+        alt="My First Vlog"
+        loading="lazy"
+        onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/qo8P_cIj5c4/mqdefault.jpg';"
+      >
+      <div class="play-hint" aria-hidden="true"><span>▶</span></div>
+    </div>
+    <div class="work-info">
+      <h3>My First Vlog ❤️</h3>
+      <div class="client">Life with Neha Mishra</div>
+      <p>The beginning of my YouTube journey, sharing everyday family moments and creating memories.</p>
+    </div>
+  </a>
+  <a class="work-card" href="https://www.youtube.com/watch?v=jtkH4wr31xI" target="_blank" rel="noopener">
+    <div class="work-thumb">
+      <span class="tag">VLOG</span>
+      <img
+        src="https://i.ytimg.com/vi/jtkH4wr31xI/hqdefault.jpg"
+        alt="Kyu Ho Gae Shanvi Naraz"
+        loading="lazy"
+        onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/jtkH4wr31xI/mqdefault.jpg';"
+      >
+      <div class="play-hint" aria-hidden="true"><span>▶</span></div>
+    </div>
+    <div class="work-info">
+      <h3>Kyu Ho Gae Shanvi Naraz</h3>
+      <div class="client">Life with Neha Mishra</div>
+      <p>Know the Truth behind the angryness of Shanvi in Hira Sweets but later she was happy.</p>
+    </div>
+  </a>
+  <!-- <a class="work-card" href="#" target="_blank" rel="noopener">
+   <div class="work-thumb"><span class="tag">REVIEW</span>Kreo Slab Video Light</div>
+    <div class="work-info">
+      <h3>Kreo Slab Video Light Review</h3>
+      <div class="client">Product Review</div>
+      <p>An honest unboxing and review of the Kreo Slab Video Light for content creators.</p>
+    </div> 
+  </a>
+  <a class="work-card" href="#" target="_blank" rel="noopener">
+    <div class="work-thumb"><span class="tag">UNBOXING</span>Digitek Wireless Mic</div>
+    <div class="work-info">
+      <h3>Digitek Wireless Microphone Unboxing</h3>
+      <div class="client">Product Review</div>
+      <p>Sharing my first microphone purchase and how it supports my content creation journey.</p>
+    </div>
+  </a>  -->
+</div>
+
+    <div class="work-sub">YouTube Shorts</div>
+    <div class="shorts-grid" id="shorts-grid"></div>
+    <div class="shorts-view-all">
+      <a class="btn btn-outline" href="https://www.youtube.com/@lifewithnehamishra/shorts" target="_blank" rel="noopener">View All Shorts</a>
+    </div>
+
+    <!--
+    <div class="work-sub">Client video editing</div>
+    <div class="work-grid">
+      <div class="work-card">
+        <div class="work-thumb"><span class="tag">CLIENT</span>[Project thumbnail]</div>
+        <div class="work-info">
+          <h3>[Client Project Title]</h3>
+          <div class="client">Client — [Client Name]</div>
+          <p>[Short description: what footage you were given, what you did, and the result.]</p>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-thumb"><span class="tag">CLIENT</span>[Project thumbnail]</div>
+        <div class="work-info">
+          <h3>[Client Project Title]</h3>
+          <div class="client">Client — [Client Name]</div>
+          <p>[Short description of this project and the impact it had for the client.]</p>
+        </div>
+      </div>
+    </div>
+    -->
+
+    <div class="cta-banner">
+      <h2>Interested in working together?</h2>
+      <p>Whether it's a brand collaboration, a product to review, or footage that needs editing — let's talk about it.</p>
+      <a href="#contact" class="btn btn-solid" style="background:var(--amber); color:var(--ink);">Start a Conversation</a>
+    </div>
+  </section>
+
+  <!-- ================= SHOP MY PICKS ================= -->
+  <section id="shop-teaser">
+    <div class="wrap shop-teaser-inner">
+      <div class="eyebrow" style="justify-content:center;">SHOP MY PICKS</div>
+      <h2>Products I actually use</h2>
+      <p class="shop-lead">Peek at what I buy, review, and recommend — then open the shop for every link in one place.</p>
+
+      <div class="shop-preview-row" id="shop-preview-row" aria-hidden="true">
+        <div class="shop-preview-tile"><div class="ph">✨</div></div>
+        <div class="shop-preview-tile"><div class="ph">🛍️</div></div>
+        <div class="shop-preview-tile"><div class="ph">📦</div></div>
+        <div class="shop-preview-tile"><div class="ph">💛</div></div>
+      </div>
+
+      <a href="shop.html" class="btn btn-shop">Browse the Shop →</a>
+      <p class="shop-teaser-note">Amazon · Meesho · Brand collabs</p>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONIALS ================= -->
+  <section id="testimonials">
+    <div class="wrap">
+      <div class="services-head">
+        <div class="eyebrow" style="justify-content:center;">TESTIMONIALS</div>
+        <h2>What people say</h2>
+      </div>
+      <div class="quotes">
+        <div class="quote-card">
+          <div class="stars">★★★★★</div>
+          <p class="text">"Neha didi ke vlogs bilkul ghar jaisi feeling dete hain. Shanvi ke moments dekh ke humara din ban jaata hai. Bahut natural aur honest content!"</p>
+          <div class="quote-who">
+            <div class="quote-avatar"></div>
+            <div><div class="name-line">Priya Sharma</div><div class="role-line">Viewer · Delhi</div></div>
+          </div>
+        </div>
+        <div class="quote-card">
+          <div class="stars">★★★★★</div>
+          <p class="text">"We collaborated for a product feature and Neha kept it so genuine. Editing was clean, delivery on time, and our audience loved the honest review."</p>
+          <div class="quote-who">
+            <div class="quote-avatar"></div>
+            <div><div class="name-line">Ananya Gupta</div><div class="role-line">Brand Partner · Mumbai</div></div>
+          </div>
+        </div>
+        <div class="quote-card">
+          <div class="stars">★★★★★</div>
+          <p class="text">"Family content with heart — that's rare nowadays. Neha's storytelling and editing make even simple daily moments feel special. Full support always!"</p>
+          <div class="quote-who">
+            <div class="quote-avatar"></div>
+            <div><div class="name-line">Rohit Verma</div><div class="role-line">Subscriber · Jaipur</div></div>
+          </div>
+        </div>
+      </div>
+      <!-- Live reviews (approved in admin.html) appear below the static cards -->
+      <div class="quotes" id="live-quotes" style="margin-top:24px;"></div>
+      <p class="testi-note">Worked together, or love the channel? <a href="review.html" style="color:var(--coral); font-weight:600;">Leave a review</a> and it may show up here.</p>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact" class="wrap">
+    <div class="eyebrow" style="justify-content:center; text-align:center; display:flex;">GET IN TOUCH</div>
+    <h2 style="text-align:center; font-size:clamp(30px,4vw,44px); margin-bottom:50px;">Let's create something together</h2>
+
+    <div class="contact-grid">
+      <div class="contact-info-card">
+        <h3>Contact Info</h3>
+        <div class="ci-row">
+          <div class="k">Email</div>
+          <div class="v"><a href="mailto:nehamishra3778@gmail.com">nehamishra3778@gmail.com</a></div>
+        </div>
+        <div class="ci-row">
+          <div class="k">WhatsApp / Phone</div>
+          <div class="v"><a href="https://wa.me/919717003787?text=Hi%20Neha%2C%20I%20found%20your%20portfolio%20and%20would%20love%20to%20talk%20about%20a%20project!" target="_blank" rel="noopener">+91 97170 03787</a></div>
+        </div>
+        <div class="ci-row">
+          <div class="k">Location</div>
+          <div class="v">India</div>
+        </div>
+        <div class="ci-row">
+          <div class="k">YouTube</div>
+          <div class="v"><a href="https://www.youtube.com/@lifewithnehamishra" target="_blank" rel="noopener">@lifewithnehamishra</a></div>
+        </div>
+        <div class="ci-row">
+          <div class="k">Instagram</div>
+          <div class="v"><a href="https://www.instagram.com/life_with_neha_mishra_/" target="_blank" rel="noopener">@life_with_neha_mishra_</a></div>
+        </div>
+        <div class="ci-row">
+          <div class="k">Facebook</div>
+          <!-- Add your Facebook page URL -->
+          <div class="v"><a href="#" target="_blank" rel="noopener">[Your Page Name]</a></div>
+        </div>
+        <!-- Telegram — uncomment when you have a channel
+        <div class="ci-row">
+          <div class="k">Telegram</div>
+          <div class="v"><a href="#" target="_blank" rel="noopener">[@yourtelegram]</a></div>
+        </div>
+        -->
+
+        <div class="direct-connect">
+          <div class="k" style="font-family:var(--mono); font-size:10px; letter-spacing:1px; text-transform:uppercase; color:#A79E90; margin-bottom:10px; text-align:center;">Prefer to message directly?</div>
+          <div class="connect-btns">
+            <a class="connect-btn wa" href="https://wa.me/919717003787?text=Hi%20Neha%2C%20I%20found%20your%20portfolio%20and%20would%20love%20to%20talk%20about%20a%20project!" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M8.5 8.7c.2-.5.4-.5.6-.5h.5c.16 0 .38 0 .55.42.2.5.66 1.7.72 1.83.06.13.1.28.02.45-.08.16-.12.27-.24.4-.12.14-.25.32-.36.43-.12.12-.24.25-.1.5.13.24.6 1 1.28 1.6.88.79 1.6 1.04 1.86 1.16.26.12.4.1.55-.06.16-.16.66-.76.83-1.02.18-.26.35-.22.58-.13.24.08 1.5.7 1.75.83.26.13.43.2.5.3.06.12.06.66-.16 1.3-.22.62-1.3 1.2-1.8 1.28-.5.08-1.02.1-1.65-.1-.38-.12-.87-.28-1.5-.55-2.6-1.13-4.3-3.77-4.44-3.95-.13-.18-1.06-1.4-1.06-2.68 0-1.27.66-1.9.9-2.15z" fill="#06110f"/></svg>
+              WhatsApp
+            </a>
+            <a class="connect-btn ig" href="https://www.instagram.com/life_with_neha_mishra_/" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg>
+              Instagram DM
+            </a>
+            <!-- Telegram button — uncomment when ready
+            <a class="connect-btn tg" href="#" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M21 4.5 2.7 11.6c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.5c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.1-2 4.4 3.2c.8.5 1.4.2 1.6-.7l3-14c.3-1.1-.4-1.6-1-1.4z" fill="#fff"/></svg>
+              Telegram
+            </a>
+            -->
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form-card">
+        <form id="contact-form">
+          <div>
+            <label for="c-name">Name</label>
+            <input type="text" id="c-name" required placeholder="Your name">
+          </div>
+          <div>
+            <label for="c-email">Email</label>
+            <input type="email" id="c-email" required placeholder="you@example.com">
+          </div>
+          <div>
+            <label for="c-type">What's this about? (optional)</label>
+            <input type="text" id="c-type" placeholder="e.g. Brand collaboration, video editing, product review">
+          </div>
+          <div>
+            <label for="c-message">Tell me a bit about your project</label>
+            <textarea id="c-message" rows="5" required placeholder="Share the details — timeline, budget, what you have in mind..."></textarea>
+          </div>
+          <button type="submit">Send Message</button>
+          <div id="contact-status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div class="wrap footer-row">
+      <a href="#hero" class="logo">Neha <span style="color:var(--coral);">Mishra</span></a>
+      <div class="footer-socials">
+        <a href="https://www.youtube.com/@lifewithnehamishra" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/life_with_neha_mishra_/" target="_blank" rel="noopener">Instagram</a>
+        <a href="#" target="_blank" rel="noopener">Facebook</a>
+        <a href="#" target="_blank" rel="noopener">Telegram</a>
+      </div>
+      <div class="footer-copy">© 2026 Neha Mishra. All rights reserved.</div>
+    </div>
+  </footer>
+
+<script>
+  // Mobile nav toggle
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.querySelector('#topnav nav');
+  toggle.addEventListener('click', () => {
+    nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+    nav.style.cssText += 'position:absolute; top:76px; left:0; right:0; background:#FBF3EA; flex-direction:column; padding:20px 28px; border-bottom:1px solid rgba(35,32,28,0.12);';
+  });
+
+  /* ============================================================
+     YOUTUBE SHORTS — newest first
+     How to add: paste a NEW short at the TOP of this list.
+     The first 6 items are shown on the page; older ones drop off
+     the homepage (still reachable via "View All Shorts").
+     id = the Short URL code, e.g. youtube.com/shorts/AbCdEfGhIjK → AbCdEfGhIjK
+     ============================================================ */
+  const YOUTUBE_SHORTS = [
+    // ★ ADD NEW SHORTS HERE (top = newest / first block)
+    { id: 'AtpC_-CBlf4', title: 'Khayalon mein sirf tum ❤️✨' },
+    { id: 'GXaYppBli94', title: 'POV: You found the perfect blue saree 💙' },
+    { id: 'tKIEF4qQMzo', title: "Help Us Choose Shanvi's Birthday Dress 👗" },
+    { id: '2Ft_2J9wFjI', title: 'कर्म, धर्म और ब्रह्म का गहरा अर्थ 🙏' },
+    { id: 'WnYQgIKqb1E', title: 'Tere Liye Aaj Dilbar 😍' },
+    { id: 'WY0w_Da5_Sw', title: '"Sarees Are Boring?" Wait Till You See This! ❤️' },
+  ];
+
+  (function renderShorts(){
+    const grid = document.getElementById('shorts-grid');
+    if(!grid) return;
+
+    const visible = YOUTUBE_SHORTS.filter(s => s && s.id).slice(0, 6);
+
+    if(!visible.length){
+      grid.innerHTML = '<div class="shorts-empty">Add your trending YouTube Shorts in the YOUTUBE_SHORTS list (newest at the top). Up to 6 show here.</div>';
+      return;
+    }
+
+    grid.innerHTML = visible.map((s, i) => {
+      const title = (s.title || 'YouTube Short').replace(/"/g, '&quot;');
+      const watch = `https://www.youtube.com/shorts/${encodeURIComponent(s.id)}`;
+      const id = encodeURIComponent(s.id);
+      // Prefer maxres → sd → hq (YouTube may not have maxres for every Short)
+      const thumbMax = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+      const thumbSd = `https://i.ytimg.com/vi/${id}/sddefault.jpg`;
+      const thumbHq = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+      return `
+        <a class="short-card" href="${watch}" target="_blank" rel="noopener" aria-label="${title}">
+          <div class="short-thumb">
+            <span class="tag">SHORT</span>
+            <img
+              src="${thumbMax}"
+              alt="${title}"
+              loading="lazy"
+              onerror="if(this.dataset.step==='1'){this.dataset.step='2';this.src='${thumbHq}';}else if(!this.dataset.step){this.dataset.step='1';this.src='${thumbSd}';}"
+            >
+            <div class="play-hint"><span>▶</span></div>
+          </div>
+          <div class="short-info">
+            <h3>${title}</h3>
+            <div class="meta">${i === 0 ? 'Latest' : 'Short'} · Life with Neha Mishra</div>
+          </div>
+        </a>`;
+    }).join('');
+  })();
+
+  // Rotating role typewriter in hero badge
+  const roles = ["Content Creator", "Video Editor", "Family Vlogger", "Product Reviewer"];
+  const tw = document.getElementById('typewriter');
+  let ri = 0, ci = 0, deleting = false;
+  function tick(){
+    const word = roles[ri];
+    tw.textContent = deleting ? word.slice(0, ci--) : word.slice(0, ci++);
+    if(!deleting && ci === word.length + 1){ deleting = true; setTimeout(tick, 1200); return; }
+    if(deleting && ci === 0){ deleting = false; ri = (ri + 1) % roles.length; }
+    setTimeout(tick, deleting ? 35 : 70);
+  }
+  tick();
+
+  /* ============================================================
+     CONTACT FORM — powered by Formspree (free, no backend code).
+     SETUP (2 minutes):
+       1. Go to https://formspree.io and sign up free with your email.
+       2. Create a new form — Formspree gives you a URL like
+          "https://formspree.io/f/abcdwxyz".
+       3. Paste that URL below, replacing the placeholder.
+       4. Formspree will send you ONE confirmation email the first
+          time someone submits — click "Confirm" in it once, and
+          the form is fully live after that.
+     Until you paste your real URL, the form will show a message
+     telling visitors it isn't connected yet, instead of failing silently.
+     ============================================================ */
+  const FORM_ENDPOINT = "https://formspree.io/f/xojgzpja";
+
+  const form = document.getElementById('contact-form');
+  const status = document.getElementById('contact-status');
+  const submitBtn = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    status.classList.remove('error');
+
+    if(FORM_ENDPOINT.includes('PASTE_YOUR')){
+      status.textContent = 'Form not connected yet — see setup steps in the code comments.';
+      status.classList.add('error');
+      return;
+    }
+
+    const payload = {
+      name: document.getElementById('c-name').value.trim(),
+      email: document.getElementById('c-email').value.trim(),
+      subject: document.getElementById('c-type').value.trim() || 'New enquiry from portfolio site',
+      message: document.getElementById('c-message').value.trim()
+    };
+
+    submitBtn.disabled = true;
+    status.textContent = 'Sending...';
+
+    fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(res => {
+      if(res.ok){
+        status.textContent = "Thanks! Your message is sent — I'll reply soon.";
+        form.reset();
+      } else {
+        return res.json().then(data => {
+          throw new Error((data && data.error) || 'Submission failed');
+        });
+      }
+    }).catch(err => {
+      console.error(err);
+      status.textContent = 'Something went wrong. Please try again, or message me on WhatsApp instead.';
+      status.classList.add('error');
+    }).finally(() => {
+      submitBtn.disabled = false;
+    });
+  });
+</script>
+
+<script>
+  /* ============================================================
+     FIREBASE — loads approved reviews onto the homepage.
+     New reviews are submitted on review.html, then approved in admin.html.
+     ============================================================ */
+  const firebaseConfig = {
+    apiKey: "AIzaSyCSH_iytyElERu7_MU6N61uT1K2yIfDzKA",
+    authDomain: "life-with-neha-mishra.firebaseapp.com",
+    projectId: "life-with-neha-mishra",
+    storageBucket: "life-with-neha-mishra.firebasestorage.app",
+    messagingSenderId: "322530619455",
+    appId: "1:322530619455:web:aee1f794c359dc90f9088a",
+    measurementId: "G-J6MWR0YE3C"
+  };
+  const fbReady = !firebaseConfig.apiKey.includes('PASTE_YOUR');
+
+  if(fbReady){
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const liveQuotes = document.getElementById('live-quotes');
+
+    db.collection('reviews').where('approved', '==', true)
+      .limit(9).get().then(snapshot => {
+        if(snapshot.empty) return;
+        const docs = [];
+        snapshot.forEach(doc => docs.push(doc.data()));
+        docs.sort((a, b) => {
+          const ta = a.timestamp && a.timestamp.toMillis ? a.timestamp.toMillis() : 0;
+          const tb = b.timestamp && b.timestamp.toMillis ? b.timestamp.toMillis() : 0;
+          return tb - ta;
+        });
+        docs.forEach(data => {
+          const name = (data.name || 'Anonymous').replace(/</g,'&lt;');
+          const role = (data.role || '').replace(/</g,'&lt;');
+          const text = (data.text || '').replace(/</g,'&lt;');
+          const rating = data.rating || 5;
+          const card = document.createElement('div');
+          card.className = 'quote-card';
+          card.innerHTML = `
+            <div class="stars">${'★'.repeat(rating)}${'☆'.repeat(5-rating)}</div>
+            <p class="text">"${text}"</p>
+            <div class="quote-who">
+              <div class="quote-avatar"></div>
+              <div><div class="name-line">${name}</div><div class="role-line">${role}</div></div>
+            </div>`;
+          liveQuotes.appendChild(card);
+        });
+      }).catch(err => console.error('Could not load live reviews:', err));
+
+    // Shop teaser previews — latest products with images
+    const previewRow = document.getElementById('shop-preview-row');
+    if(previewRow){
+      db.collection('products').get().then(snapshot => {
+        const products = [];
+        snapshot.forEach(doc => products.push(doc.data()));
+        products.sort((a, b) => {
+          const ta = a.timestamp && a.timestamp.toMillis ? a.timestamp.toMillis() : 0;
+          const tb = b.timestamp && b.timestamp.toMillis ? b.timestamp.toMillis() : 0;
+          return tb - ta;
+        });
+        const withImages = products.filter(p => p.image).slice(0, 4);
+        if(!withImages.length) return;
+        previewRow.innerHTML = withImages.map(p => `
+          <a class="shop-preview-tile" href="shop.html" title="${(p.title||'Product').replace(/"/g,'&quot;')}">
+            <img src="${p.image}" alt="" loading="lazy" onerror="this.parentElement.innerHTML='<div class=ph>🛍️</div>'">
+          </a>
+        `).join('');
+      }).catch(() => {});
+    }
+  }
+</script>
+
+</body>
+</html>

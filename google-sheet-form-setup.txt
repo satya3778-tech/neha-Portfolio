@@ -1,0 +1,55 @@
+/* ============================================================
+   GOOGLE SHEET FORM — SETUP STEPS (about 5 minutes, no coding)
+   ============================================================
+
+   STEP 1 — Create the Sheet
+   1. Go to sheets.google.com → Blank spreadsheet.
+   2. Rename it to something like "Portfolio Form Responses".
+   3. In row 1, add these column headers exactly:
+      Timestamp | Name | Email | Message | Page
+
+   STEP 2 — Add the script
+   1. In that same Sheet, click Extensions → Apps Script.
+   2. Delete anything in the code box and paste in the code
+      below (between the ---- lines).
+   3. Click the Save icon (or Ctrl+S / Cmd+S).
+
+   STEP 3 — Deploy it as a Web App
+   1. Click the blue "Deploy" button (top right) → "New deployment".
+   2. Click the gear icon next to "Select type" → choose "Web app".
+   3. Under "Execute as", choose "Me".
+   4. Under "Who has access", choose "Anyone".
+   5. Click "Deploy".
+   6. It may ask you to authorize — click through with your Google
+      account and allow permissions (this is safe, it's your own script).
+   7. Copy the URL it gives you — it ends in /exec
+
+   STEP 4 — Connect it to your site
+   1. Open index.html, about.html, and contact.html in Notepad/TextEdit.
+   2. In each file, find:  const SHEET_ENDPOINT = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+   3. Replace the placeholder text with the URL you copied (keep the quotes).
+   4. Save and re-upload to Netlify.
+
+   That's it — every form submission (footer form + the big
+   Contact page form) will now land as a new row in your Sheet.
+
+   ============================================================
+   PASTE EVERYTHING BELOW THIS LINE INTO APPS SCRIPT:
+   ============================================================ */
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+
+  sheet.appendRow([
+    new Date(),
+    data.name || '',
+    data.email || '',
+    data.message || '',
+    data.page || ''
+  ]);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ result: "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}

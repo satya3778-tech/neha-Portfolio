@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review Admin — Neha Mishra</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+
+  /* ============================================================
+     THIS IS YOUR PRIVATE PAGE. Do not link to it from anywhere
+     public. Only someone with the login you set up in Firebase
+     Authentication can see or manage reviews here.
+     ============================================================ */
+
+  :root{
+    --bg:#1B1712; --bg-raised:#251F18; --ink-line:rgba(251,243,234,0.12);
+    --paper:#FBF3EA; --muted:#B9AE9E;
+    --coral:#E8604C; --amber:#E2A33B; --ok:#59B98A;
+    --display:'Fraunces',serif; --body:'Inter',sans-serif; --mono:'JetBrains Mono',monospace;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{
+    background:var(--bg); color:var(--paper); font-family:var(--body);
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:60px 20px;
+  }
+  h1{ font-family:var(--display); font-size:32px; margin-bottom:6px; }
+  .sub{ font-family:var(--mono); font-size:12px; color:var(--muted); margin-bottom:40px; }
+
+  #login-box{
+    max-width:360px; width:100%;
+    border:1px solid var(--ink-line); background:var(--bg-raised);
+    border-radius:12px; padding:32px;
+  }
+  #login-box label{ font-family:var(--mono); font-size:11px; color:var(--muted); display:block; margin-bottom:6px; }
+  #login-box input{
+    width:100%; background:var(--bg); border:1px solid var(--ink-line); border-radius:8px;
+    padding:11px 13px; color:var(--paper); font-family:var(--body); font-size:14px; margin-bottom:18px;
+  }
+  #login-box input:focus{ outline:none; border-color:var(--coral); }
+  #login-box button{
+    width:100%; background:var(--coral); color:#1a0403; border:none; border-radius:999px;
+    padding:12px; font-family:var(--mono); font-size:13px; font-weight:600; cursor:pointer;
+  }
+  #login-error{ font-family:var(--mono); font-size:12px; color:var(--coral); margin-top:12px; min-height:16px; }
+
+  #dashboard{ display:none; width:100%; max-width:900px; }
+  .top-row{ display:flex; justify-content:space-between; align-items:center; margin-bottom:26px; flex-wrap:wrap; gap:12px; }
+  #logout-btn{
+    background:none; border:1px solid var(--ink-line); color:var(--muted);
+    font-family:var(--mono); font-size:12px; padding:8px 16px; border-radius:999px; cursor:pointer;
+  }
+  #logout-btn:hover{ color:var(--paper); border-color:var(--paper); }
+
+  .section-tabs{ display:flex; gap:10px; margin-bottom:28px; border-bottom:1px solid var(--ink-line); padding-bottom:20px; }
+  .section-tab-btn{
+    background:none; border:1px solid var(--ink-line); color:var(--muted);
+    font-family:var(--mono); font-size:13px; padding:10px 20px; border-radius:999px; cursor:pointer;
+  }
+  .section-tab-btn.active{ background:var(--coral); color:#1a0403; border-color:var(--coral); }
+
+  .tabs{ display:flex; gap:10px; margin-bottom:22px; }
+  .tab-btn{
+    background:none; border:1px solid var(--ink-line); color:var(--muted);
+    font-family:var(--mono); font-size:12px; padding:9px 18px; border-radius:999px; cursor:pointer;
+  }
+  .tab-btn.active{ background:var(--paper); color:#1a0403; border-color:var(--paper); }
+
+  /* ---------------- SHOP PRODUCTS ---------------- */
+  .product-form{
+    background:var(--bg-raised); border:1px solid var(--ink-line); border-radius:12px;
+    padding:24px; margin-bottom:30px; display:flex; flex-direction:column; gap:14px;
+  }
+  .product-form label{ font-family:var(--mono); font-size:11px; color:var(--muted); display:block; margin-bottom:6px; }
+  .product-form input, .product-form select{
+    width:100%; background:var(--bg); border:1px solid var(--ink-line); border-radius:8px;
+    padding:10px 12px; color:var(--paper); font-family:var(--body); font-size:14px;
+  }
+  .url-row{ display:flex; gap:10px; align-items:flex-end; }
+  .url-row > div{ flex:1; }
+  .fetch-btn{
+    background:var(--amber); color:#1a0403; border:none; border-radius:8px;
+    padding:11px 18px; font-family:var(--mono); font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;
+  }
+  .fetch-btn:disabled{ opacity:0.6; cursor:not-allowed; }
+  .preview-row{ display:flex; gap:16px; align-items:center; }
+  .preview-thumb{
+    width:72px; height:72px; border-radius:8px; background:var(--bg); border:1px solid var(--ink-line);
+    display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; font-size:24px;
+  }
+  .preview-thumb img{ width:100%; height:100%; object-fit:cover; }
+  .save-product-btn{
+    align-self:flex-start; background:var(--ok); color:#0c1f16; border:none; border-radius:999px;
+    padding:12px 26px; font-family:var(--mono); font-size:13px; font-weight:700; cursor:pointer;
+  }
+  #product-form-status{ font-family:var(--mono); font-size:12px; color:var(--muted); min-height:16px; }
+
+  .product-row{
+    border:1px solid var(--ink-line); background:var(--bg-raised); border-radius:8px;
+    padding:16px 18px; margin-bottom:12px; display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  }
+  .product-row .p-left{ display:flex; gap:14px; align-items:center; flex:1; min-width:220px; }
+  .product-row .p-thumb{ width:52px; height:52px; border-radius:8px; overflow:hidden; background:var(--bg); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .product-row .p-thumb img{ width:100%; height:100%; object-fit:cover; }
+  .product-row h4{ font-size:14px; font-family:var(--body); font-weight:700; margin-bottom:3px; }
+  .product-row .p-meta{ font-family:var(--mono); font-size:11px; color:var(--muted); }
+
+  .rv-row{
+    border:1px solid var(--ink-line); border-left:3px solid var(--amber);
+    background:var(--bg-raised); border-radius:8px; padding:20px 22px; margin-bottom:14px;
+    display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap;
+  }
+  .rv-row.is-approved{ border-left-color:var(--ok); }
+  .rv-stars{ color:var(--amber); font-size:14px; margin-bottom:8px; }
+  .rv-text{ font-size:14.5px; line-height:1.6; margin-bottom:10px; max-width:480px; }
+  .rv-who{ font-family:var(--mono); font-size:11px; color:var(--muted); }
+  .rv-status-tag{
+    font-family:var(--mono); font-size:10px; letter-spacing:1px; text-transform:uppercase;
+    padding:3px 9px; border-radius:999px; display:inline-block; margin-top:8px;
+  }
+  .rv-status-tag.pending{ background:rgba(226,163,59,0.18); color:var(--amber); }
+  .rv-status-tag.approved{ background:rgba(89,185,138,0.18); color:var(--ok); }
+
+  .rv-actions{ display:flex; flex-direction:column; gap:8px; height:fit-content; }
+  .rv-actions button{
+    font-family:var(--mono); font-size:12px; padding:8px 16px; border-radius:999px;
+    cursor:pointer; white-space:nowrap; border:1px solid;
+  }
+  .approve-btn{ background:none; border-color:var(--ok); color:var(--ok); }
+  .approve-btn:hover{ background:var(--ok); color:#0c1f16; }
+  .unapprove-btn{ background:none; border-color:var(--amber); color:var(--amber); }
+  .unapprove-btn:hover{ background:var(--amber); color:#1a0403; }
+  .delete-btn{ background:none; border-color:var(--coral); color:var(--coral); }
+  .delete-btn:hover{ background:var(--coral); color:#1a0403; }
+
+  #empty-msg{ font-family:var(--mono); font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+  <h1>Review admin</h1>
+  <p class="sub">Private page — log in to approve or remove reviews before they show on the site.</p>
+
+  <div id="login-box">
+    <label for="login-email">Email</label>
+    <input type="text" id="login-email" placeholder="you@example.com">
+    <label for="login-pass">Password</label>
+    <input type="password" id="login-pass">
+    <button id="login-btn">Log in</button>
+    <div id="login-error"></div>
+  </div>
+
+  <div id="dashboard">
+    <div class="top-row">
+      <span class="sub" style="margin:0;">Manage your site</span>
+      <button id="logout-btn">Log out</button>
+    </div>
+
+    <div class="section-tabs">
+      <button class="section-tab-btn active" data-section="reviews">Reviews</button>
+      <button class="section-tab-btn" data-section="products">Shop Products</button>
+    </div>
+
+    <!-- ============ REVIEWS SECTION ============ -->
+    <div id="reviews-section">
+      <div class="top-row">
+        <span class="sub" style="margin:0;" id="review-count"></span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-filter="pending">Pending</button>
+        <button class="tab-btn" data-filter="approved">Approved</button>
+        <button class="tab-btn" data-filter="all">All</button>
+      </div>
+      <div id="review-list"></div>
+    </div>
+
+    <!-- ============ SHOP PRODUCTS SECTION ============ -->
+    <div id="products-section" style="display:none;">
+      <div class="product-form">
+        <div class="url-row">
+          <div>
+            <label for="p-url">Product link (Amazon, Meesho, Flipkart, Myntra...)</label>
+            <input type="text" id="p-url" placeholder="https://www.amazon.in/dp/... (use your affiliate link)">
+          </div>
+          <button class="fetch-btn" id="fetch-btn" type="button">Fetch Details</button>
+        </div>
+        <div class="preview-row">
+          <div class="preview-thumb" id="p-preview-thumb">📦</div>
+          <div style="flex:1;">
+            <label for="p-title">Title</label>
+            <input type="text" id="p-title" placeholder="Product title">
+            <label for="p-image" style="margin-top:12px;">Image URL (paste product image link)</label>
+            <input type="text" id="p-image" placeholder="https://...jpg">
+          </div>
+        </div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:160px;">
+            <label for="p-price">Price (optional)</label>
+            <input type="text" id="p-price" placeholder="e.g. ₹1,299">
+          </div>
+          <div style="flex:1; min-width:160px;">
+            <label for="p-category">Category</label>
+            <select id="p-category">
+              <option value="amazon">Amazon Finds</option>
+              <option value="meesho">Meesho Picks</option>
+              <option value="brand">Brand Collab</option>
+              <option value="other">Other</option>
+              <option value="custom">Custom brand / name…</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:180px; display:none;" id="custom-category-wrap">
+            <label for="p-category-custom">Your brand / category name</label>
+            <input type="text" id="p-category-custom" placeholder="e.g. Digitek, Mamaearth, Nykaa">
+          </div>
+        </div>
+        <button class="save-product-btn" id="save-product-btn" type="button">Save Product</button>
+        <div id="product-form-status"></div>
+      </div>
+
+      <div id="product-list"></div>
+    </div>
+  </div>
+
+<script>
+  /* ============================================================
+     PASTE THE SAME FIREBASE CONFIG YOU USED IN contact.html HERE.
+     ============================================================ */
+  const firebaseConfig = {
+    apiKey: "AIzaSyCSH_iytyElERu7_MU6N61uT1K2yIfDzKA",
+    authDomain: "life-with-neha-mishra.firebaseapp.com",
+    projectId: "life-with-neha-mishra",
+    storageBucket: "life-with-neha-mishra.firebasestorage.app",
+    messagingSenderId: "322530619455",
+    appId: "1:322530619455:web:aee1f794c359dc90f9088a",
+    measurementId: "G-J6MWR0YE3C"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  const loginBox = document.getElementById('login-box');
+  const dashboard = document.getElementById('dashboard');
+  const loginError = document.getElementById('login-error');
+  let currentFilter = 'pending';
+  let allReviews = [];
+
+  document.getElementById('login-btn').addEventListener('click', () => {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-pass').value;
+    loginError.textContent = '';
+    auth.signInWithEmailAndPassword(email, pass).catch(err => {
+      loginError.textContent = 'Login failed — check your email and password.';
+      console.error(err);
+    });
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', () => auth.signOut());
+
+  auth.onAuthStateChanged(user => {
+    if(user){
+      loginBox.style.display = 'none';
+      dashboard.style.display = 'block';
+      loadReviews();
+    }else{
+      loginBox.style.display = 'block';
+      dashboard.style.display = 'none';
+    }
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  // Top-level section switcher: Reviews vs Shop Products
+  document.querySelectorAll('.section-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.section-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const section = btn.dataset.section;
+      document.getElementById('reviews-section').style.display = section === 'reviews' ? 'block' : 'none';
+      document.getElementById('products-section').style.display = section === 'products' ? 'block' : 'none';
+      if(section === 'products') loadProducts();
+    });
+  });
+
+  /* ============================================================
+     SHOP PRODUCTS
+     ============================================================ */
+  let editingProductId = null;
+
+  function extractAmazonAsin(url){
+    if(!url) return '';
+    const s = String(url);
+    const m = s.match(/\/(?:dp|gp\/product|product)\/([A-Z0-9]{10})(?:[/?]|$)/i)
+      || s.match(/[?&]asin=([A-Z0-9]{10})(?:&|$)/i)
+      || s.match(/amazon\.[\w.]+\/([A-Z0-9]{10})(?:[/?]|$)/i)
+      || s.match(/amzn\.[\w.]+\/([A-Z0-9]{10})(?:[/?]|$)/i)
+      || s.match(/(?:^|[\/?=])([A-Z0-9]{10})(?:[/?#]|$)/i);
+    return m ? m[1].toUpperCase() : '';
+  }
+
+  function normalizeProductUrl(rawUrl){
+    const asin = extractAmazonAsin(rawUrl);
+    // Broken formats like https://link.amazon/B01ZmAhQC → proper Amazon IN product URL
+    if(asin && (/link\.amazon/i.test(rawUrl) || !/amazon\.|amzn\./i.test(rawUrl) || rawUrl.length < 40)){
+      return { url: 'https://www.amazon.in/dp/' + asin, asin };
+    }
+    if(asin && /amazon\.|amzn\./i.test(rawUrl)){
+      return { url: rawUrl, asin };
+    }
+    return { url: rawUrl, asin };
+  }
+
+  function looksLikeLogo(imageUrl){
+    const u = (imageUrl || '').toLowerCase();
+    return /logo|prime|marketing|sprite|icon|favicon|brand|fls-eu|nav-sprite|play-icon/.test(u);
+  }
+
+  function looksLikeBadTitle(title, asin){
+    const t = (title || '').trim();
+    if(!t) return true;
+    if(asin && t.toUpperCase() === asin.toUpperCase()) return true;
+    if(/^https?:/i.test(t)) return true;
+    if(t.length < 8) return true;
+    return false;
+  }
+
+  function pickBestAmazonImage(urls){
+    const cleaned = [...new Set(urls)]
+      .filter(u => /m\.media-amazon\.com\/images\/I\//i.test(u))
+      .filter(u => !looksLikeLogo(u))
+      .filter(u => !/\._SS\d+_/i.test(u));
+    if(!cleaned.length) return '';
+    cleaned.sort((a, b) => {
+      const score = (u) => {
+        const m = u.match(/\._(?:SX|SL|AC_SX|AC_SL)(\d+)_/i);
+        return m ? Number(m[1]) : 100;
+      };
+      return score(b) - score(a);
+    });
+    return cleaned[0].replace(/\._[^.]+_\./, '._SL500_.');
+  }
+
+  async function fetchAmazonPageViaJina(asin){
+    const page = 'https://www.amazon.in/dp/' + asin;
+    const endpoint = 'https://r.jina.ai/' + page;
+    const res = await fetch(endpoint, { headers: { 'Accept': 'application/json' } });
+    if(!res.ok) throw new Error('Jina fetch failed');
+    const json = await res.json();
+    const title = (json.data && (json.data.title || json.data.name)) || json.title || '';
+    const content = (json.data && (json.data.content || json.data.text)) || json.content || '';
+    const imgs = String(content).match(/https:\/\/m\.media-amazon\.com\/images\/I\/[^\s"'<>)]+/g) || [];
+    return {
+      title: String(title).replace(/^Buy\s+/i, '').replace(/\s+Online at.*$/i, '').trim(),
+      image: pickBestAmazonImage(imgs)
+    };
+  }
+
+  function setPreviewImage(image){
+    document.getElementById('p-image').value = image || '';
+    const thumb = document.getElementById('p-preview-thumb');
+    thumb.dataset.image = image || '';
+    thumb.innerHTML = image
+      ? `<img src="${image}" alt="" onerror="this.parentElement.innerHTML='📦'">`
+      : '📦';
+  }
+
+  document.getElementById('fetch-btn').addEventListener('click', async () => {
+    const rawUrl = document.getElementById('p-url').value.trim();
+    const fetchBtn = document.getElementById('fetch-btn');
+    const status = document.getElementById('product-form-status');
+    if(!rawUrl){ status.textContent = 'Paste a product link first.'; return; }
+
+    const normalized = normalizeProductUrl(rawUrl);
+    const url = normalized.url;
+    if(url !== rawUrl){
+      document.getElementById('p-url').value = url; // keep affiliate? if broken link, use proper dp link
+    }
+
+    fetchBtn.disabled = true;
+    status.textContent = 'Fetching title & image...';
+
+    try {
+      let title = '';
+      let image = '';
+      let price = '';
+      let asin = normalized.asin;
+
+      // 1) Microlink for normal links (amzn.to, amazon.in, meesho, etc.)
+      try {
+        const api = 'https://api.microlink.io?url=' + encodeURIComponent(url);
+        const res = await fetch(api);
+        const json = await res.json();
+        if(json.status === 'success' && json.data){
+          const data = json.data;
+          title = data.title || '';
+          image = (data.image && (data.image.url || data.image)) || '';
+          asin = extractAmazonAsin(data.url || url) || asin;
+          if(data.price){
+            price = typeof data.price === 'object'
+              ? ((data.price.amount != null ? data.price.amount : '') + (data.price.currency ? ' ' + data.price.currency : '')).trim()
+              : String(data.price);
+          }
+        }
+      } catch (e) {
+        console.warn('Microlink failed', e);
+      }
+
+      // 2) Amazon pages: use Jina for real title + product image when needed
+      if(asin && (looksLikeBadTitle(title, asin) || !image || looksLikeLogo(image))){
+        status.textContent = 'Fetching Amazon product details...';
+        try {
+          const amazon = await fetchAmazonPageViaJina(asin);
+          if(amazon.title && !looksLikeBadTitle(amazon.title, asin)) title = amazon.title;
+          if(amazon.image) image = amazon.image;
+        } catch (imgErr) {
+          console.warn(imgErr);
+        }
+      }
+
+      if(title) document.getElementById('p-title').value = title;
+      if(price) document.getElementById('p-price').value = price;
+      setPreviewImage(image);
+
+      if(title || image){
+        status.textContent = image
+          ? 'Details fetched — check them, then Save.'
+          : 'Title fetched, but image missing. Paste Image URL manually, then Save.';
+      } else {
+        status.textContent = 'Could not read this link. Use a full Amazon link like amazon.in/dp/... or amzn.to/..., or fill details manually.';
+      }
+    } catch (err) {
+      console.error(err);
+      status.textContent = 'Auto-fetch failed. Use amazon.in / amzn.to link, or paste Title + Image URL manually.';
+    } finally {
+      fetchBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('p-image').addEventListener('input', () => {
+    const url = document.getElementById('p-image').value.trim();
+    const thumb = document.getElementById('p-preview-thumb');
+    thumb.dataset.image = url;
+    thumb.innerHTML = url ? `<img src="${url}" alt="" onerror="this.parentElement.innerHTML='📦'">` : '📦';
+  });
+
+  document.getElementById('p-category').addEventListener('change', () => {
+    const wrap = document.getElementById('custom-category-wrap');
+    const isCustom = document.getElementById('p-category').value === 'custom';
+    wrap.style.display = isCustom ? 'block' : 'none';
+    if(isCustom) document.getElementById('p-category-custom').focus();
+  });
+
+  function getSelectedCategory(){
+    const sel = document.getElementById('p-category').value;
+    if(sel === 'custom'){
+      const custom = document.getElementById('p-category-custom').value.trim();
+      return custom || 'other';
+    }
+    return sel;
+  }
+
+  function setCategoryFields(category){
+    const known = ['amazon', 'meesho', 'brand', 'other'];
+    const wrap = document.getElementById('custom-category-wrap');
+    if(known.includes(category)){
+      document.getElementById('p-category').value = category || 'amazon';
+      document.getElementById('p-category-custom').value = '';
+      wrap.style.display = 'none';
+    } else {
+      document.getElementById('p-category').value = 'custom';
+      document.getElementById('p-category-custom').value = category || '';
+      wrap.style.display = 'block';
+    }
+  }
+
+  document.getElementById('save-product-btn').addEventListener('click', () => {
+    const status = document.getElementById('product-form-status');
+    const url = document.getElementById('p-url').value.trim();
+    const title = document.getElementById('p-title').value.trim();
+    const price = document.getElementById('p-price').value.trim();
+    const category = getSelectedCategory();
+    const image = document.getElementById('p-image').value.trim() || document.getElementById('p-preview-thumb').dataset.image || '';
+
+    if(!url || !title){
+      status.textContent = 'A link and a title are required.';
+      return;
+    }
+    if(document.getElementById('p-category').value === 'custom' && !document.getElementById('p-category-custom').value.trim()){
+      status.textContent = 'Enter your brand / category name.';
+      return;
+    }
+
+    const payload = { url, title, price, category, image };
+
+    const savePromise = editingProductId
+      ? db.collection('products').doc(editingProductId).update(payload)
+      : db.collection('products').add({ ...payload, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+
+    savePromise.then(() => {
+      status.textContent = editingProductId ? 'Product updated.' : 'Product saved — open shop.html to see it live.';
+      resetProductForm();
+      loadProducts();
+    }).catch(err => {
+      console.error(err);
+      status.textContent = 'Something went wrong saving this product.';
+    });
+  });
+
+  function resetProductForm(){
+    editingProductId = null;
+    document.getElementById('p-url').value = '';
+    document.getElementById('p-title').value = '';
+    document.getElementById('p-price').value = '';
+    document.getElementById('p-image').value = '';
+    setCategoryFields('amazon');
+    const thumb = document.getElementById('p-preview-thumb');
+    thumb.dataset.image = '';
+    thumb.innerHTML = '📦';
+    document.getElementById('save-product-btn').textContent = 'Save Product';
+  }
+
+  function loadProducts(){
+    const list = document.getElementById('product-list');
+    list.innerHTML = 'Loading...';
+    db.collection('products').get().then(snapshot => {
+      list.innerHTML = '';
+      if(snapshot.empty){
+        list.innerHTML = '<p id="empty-msg">No products yet — add your first one above.</p>';
+        return;
+      }
+      const items = [];
+      snapshot.forEach(doc => items.push({ id: doc.id, ref: doc, ...doc.data() }));
+      items.sort((a, b) => {
+        const ta = a.timestamp && a.timestamp.toMillis ? a.timestamp.toMillis() : 0;
+        const tb = b.timestamp && b.timestamp.toMillis ? b.timestamp.toMillis() : 0;
+        return tb - ta;
+      });
+      items.forEach(data => {
+        const row = document.createElement('div');
+        row.className = 'product-row';
+        row.innerHTML = `
+          <div class="p-left">
+            <div class="p-thumb">${data.image ? `<img src="${data.image}" alt="">` : '📦'}</div>
+            <div>
+              <h4>${(data.title||'Untitled').replace(/</g,'&lt;')}</h4>
+              <div class="p-meta">${data.category || 'other'}${data.price ? ' · ' + data.price : ''}</div>
+            </div>
+          </div>
+          <div class="rv-actions">
+            <button class="approve-btn" data-id="${data.id}" data-action="edit">Edit</button>
+            <button class="delete-btn" data-id="${data.id}" data-action="delete">Delete</button>
+          </div>
+        `;
+        row.querySelector('[data-action="edit"]').addEventListener('click', () => {
+          editingProductId = data.id;
+          document.getElementById('p-url').value = data.url || '';
+          document.getElementById('p-title').value = data.title || '';
+          document.getElementById('p-price').value = data.price || '';
+          setCategoryFields(data.category || 'amazon');
+          document.getElementById('p-image').value = data.image || '';
+          const thumb = document.getElementById('p-preview-thumb');
+          thumb.dataset.image = data.image || '';
+          thumb.innerHTML = data.image ? `<img src="${data.image}" alt="">` : '📦';
+          document.getElementById('save-product-btn').textContent = 'Update Product';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+          if(confirm('Delete this product?')){
+            db.collection('products').doc(data.id).delete().then(loadProducts);
+          }
+        });
+        list.appendChild(row);
+      });
+    }).catch(err => {
+      console.error(err);
+      list.innerHTML = '<p id="empty-msg">Could not load products. Check Firestore rules.</p>';
+    });
+  }
+
+  function loadReviews(){
+    const list = document.getElementById('review-list');
+    list.innerHTML = 'Loading...';
+    db.collection('reviews').get().then(snapshot => {
+      allReviews = [];
+      snapshot.forEach(doc => allReviews.push({ id: doc.id, ...doc.data() }));
+      allReviews.sort((a, b) => {
+        const ta = a.timestamp && a.timestamp.toMillis ? a.timestamp.toMillis() : 0;
+        const tb = b.timestamp && b.timestamp.toMillis ? b.timestamp.toMillis() : 0;
+        return tb - ta;
+      });
+      render();
+    }).catch(err => {
+      console.error(err);
+      list.innerHTML = '<p id="empty-msg">Could not load reviews. Check the Firestore rules and console for details.</p>';
+    });
+  }
+
+  function render(){
+    const list = document.getElementById('review-list');
+    const countEl = document.getElementById('review-count');
+    let items = allReviews;
+    if(currentFilter === 'pending') items = allReviews.filter(r => !r.approved);
+    if(currentFilter === 'approved') items = allReviews.filter(r => r.approved);
+
+    countEl.textContent = items.length + ' review' + (items.length === 1 ? '' : 's');
+    list.innerHTML = '';
+    if(items.length === 0){
+      list.innerHTML = '<p id="empty-msg">Nothing here.</p>';
+      return;
+    }
+
+    items.forEach(data => {
+      const row = document.createElement('div');
+      row.className = 'rv-row' + (data.approved ? ' is-approved' : '');
+      const name = (data.name || 'Anonymous').replace(/</g,'&lt;');
+      const role = (data.role || '').replace(/</g,'&lt;');
+      const text = (data.text || '').replace(/</g,'&lt;');
+      row.innerHTML = `
+        <div>
+          <div class="rv-stars">${'★'.repeat(data.rating||0)}${'☆'.repeat(5-(data.rating||0))}</div>
+          <div class="rv-text">"${text}"</div>
+          <div class="rv-who">${name}${role ? ' — ' + role : ''}</div>
+          <span class="rv-status-tag ${data.approved ? 'approved' : 'pending'}">${data.approved ? 'Approved' : 'Pending'}</span>
+        </div>
+        <div class="rv-actions">
+          ${data.approved
+            ? `<button class="unapprove-btn" data-id="${data.id}">Unapprove</button>`
+            : `<button class="approve-btn" data-id="${data.id}">Approve</button>`}
+          <button class="delete-btn" data-id="${data.id}">Delete</button>
+        </div>
+      `;
+      row.querySelector('.delete-btn').addEventListener('click', (e) => {
+        if(confirm('Delete this review permanently?')){
+          db.collection('reviews').doc(e.target.dataset.id).delete().then(loadReviews);
+        }
+      });
+      const approveBtn = row.querySelector('.approve-btn');
+      if(approveBtn){
+        approveBtn.addEventListener('click', (e) => {
+          db.collection('reviews').doc(e.target.dataset.id).update({ approved: true }).then(loadReviews);
+        });
+      }
+      const unapproveBtn = row.querySelector('.unapprove-btn');
+      if(unapproveBtn){
+        unapproveBtn.addEventListener('click', (e) => {
+          db.collection('reviews').doc(e.target.dataset.id).update({ approved: false }).then(loadReviews);
+        });
+      }
+      list.appendChild(row);
+    });
+  }
+</script>
+
+</body>
+</html>

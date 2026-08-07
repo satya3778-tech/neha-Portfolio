@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Life with Neha Mishra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .about-top{ display:flex; gap:52px; align-items:flex-start; flex-wrap:wrap; }
+  .about-photo{ width:220px; height:220px; flex-shrink:0; position:relative; }
+  .about-photo img{ width:100%; height:100%; object-fit:cover; border-radius:6px; }
+  .about-photo .corner{ position:absolute; width:20px; height:20px; border:2px solid var(--grade-teal); }
+  .about-photo .corner.tl{ top:-7px; left:-7px; border-right:none; border-bottom:none; }
+  .about-photo .corner.br{ bottom:-7px; right:-7px; border-left:none; border-top:none; }
+  .about-text{ flex:1; min-width:280px; }
+  .about-text p{ font-size:15.5px; line-height:1.8; color:var(--paper); margin-bottom:18px; max-width:640px; }
+
+  .skills-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:20px; }
+  @media(max-width:700px){ .skills-grid{ grid-template-columns:1fr 1fr; } }
+  .skill-card{ border:1px solid var(--line); background:var(--bg-raised); border-radius:6px; padding:22px; }
+  .skill-card .num{ font-family:var(--mono); font-size:12px; color:var(--grade-teal); margin-bottom:10px; }
+  .skill-card h3{ font-size:22px; text-transform:uppercase; margin-bottom:8px; }
+  .skill-card p{ font-family:var(--mono); font-size:12px; color:var(--muted); line-height:1.6; }
+
+  .timeline{ margin-top:20px; display:flex; flex-direction:column; }
+  .timeline-row{
+    display:flex; gap:24px; padding:20px 0; border-bottom:1px solid var(--line);
+  }
+  .timeline-row:first-child{ border-top:1px solid var(--line); }
+  .timeline-year{ font-family:var(--mono); font-size:13px; color:var(--grade-teal); width:70px; flex-shrink:0; }
+  .timeline-body h3{ font-size:18px; text-transform:uppercase; margin-bottom:4px; }
+  .timeline-body p{ font-family:var(--mono); font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+  <div id="topnav">
+    <div class="wrap">
+      <a href="index.html" class="brand">Life with <span>Neha</span></a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </div>
+
+  <section class="wrap">
+    <div class="eyebrow">ABOUT</div>
+    <h1 class="page-title">The story<br>behind the <span>vlogs</span></h1>
+
+    <div class="about-top">
+      <div class="about-photo">
+        <span class="corner tl"></span>
+        <img src="Images/profile.jpg" alt="Neha Mishra"
+             onerror="this.onerror=null;this.src='https://placehold.co/440x440/12161B/FF3B30?text=ADD+profile.jpg';">
+        <span class="corner br"></span>
+      </div>
+      <div class="about-text">
+        <p>Hi! I'm Neha Mishra, the creator behind Life With Neha Mishra, where I share genuine family moments, parenting experiences, lifestyle content, shopping vlogs, product reviews, and everyday memories.</p>
+        <p>My goal is to inspire families by celebrating life's simple joys while providing honest recommendations and relatable content that people can trust.</p>
+        <p>Every family has a story — this is ours. ❤️ Whether it's a quiet everyday moment or a big milestone, I try to capture it in a way that feels real, warm, and worth watching.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="eyebrow">WHAT I DO</div>
+    <h2 style="font-size:clamp(30px,5vw,48px); text-transform:uppercase; margin-bottom:10px;">Content & collaborations</h2>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="num">01</div>
+        <h3>Family Vlogs</h3>
+        <p>Everyday moments, milestones & real family life</p>
+      </div>
+      <div class="skill-card">
+        <div class="num">02</div>
+        <h3>Parenting Content</h3>
+        <p>Honest experiences from raising Shanvi</p>
+      </div>
+      <div class="skill-card">
+        <div class="num">03</div>
+        <h3>Product Reviews & Unboxing</h3>
+        <p>Honest reviews & Amazon affiliate features</p>
+      </div>
+      <div class="skill-card">
+        <div class="num">04</div>
+        <h3>Shopping & Lifestyle Vlogs</h3>
+        <p>Shopping hauls, home & everyday lifestyle</p>
+      </div>
+      <div class="skill-card">
+        <div class="num">05</div>
+        <h3>Shorts & Reels</h3>
+        <p>Bite-sized YouTube Shorts & Instagram Reels</p>
+      </div>
+      <div class="skill-card">
+        <div class="num">06</div>
+        <h3>Video Creation</h3>
+        <p>Freelance video editing & website creation — coming soon</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="eyebrow">JOURNEY</div>
+    <h2 style="font-size:clamp(30px,5vw,48px); text-transform:uppercase; margin-bottom:10px;">How I got here</h2>
+    <div class="timeline">
+      <div class="timeline-row">
+        <div class="timeline-year">2026</div>
+        <div class="timeline-body">
+          <h3>Launched Life with Neha Mishra</h3>
+          <p>Posted my first vlog, sharing everyday family moments and creating memories.</p>
+        </div>
+      </div>
+      <div class="timeline-row">
+        <div class="timeline-year">2026</div>
+        <div class="timeline-body">
+          <h3>Started product reviews</h3>
+          <p>Began honestly reviewing content creation gear like the Kreo Slab Video Light and a wireless mic.</p>
+        </div>
+      </div>
+      <div class="timeline-row">
+        <div class="timeline-year">[Year]</div>
+        <div class="timeline-body">
+          <h3>Growing the community</h3>
+          <p>[Add your next milestone here — a brand collaboration, subscriber goal, or new content series.]</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHARED FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <h3>Life with<br>Neha Mishra</h3>
+        <p>Family Vlogger, Lifestyle Creator & Product Reviewer sharing real family moments and honest recommendations.</p>
+      </div>
+      <div class="footer-links">
+        <span class="footer-heading">Explore</span>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div>
+        <span class="footer-heading">Get in touch</span>
+        <p class="footer-sub">Drop your details — this lands straight in my inbox (a private spreadsheet only I see).</p>
+        <form id="footer-form">
+          <input type="text" id="ff-name" placeholder="Your name" required>
+          <input type="email" id="ff-email" placeholder="Your email" required>
+          <textarea id="ff-message" placeholder="What are you looking for help with?" rows="2" required></textarea>
+          <button type="submit">Send</button>
+        </form>
+        <div id="ff-status"></div>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© 2026 Life with Neha Mishra</span>
+      <span>Edited frame by frame</span>
+    </div>
+  </footer>
+
+  <a class="whatsapp-float"
+     href="https://wa.me/919717003787?text=Hi%20Neha%2C%20I%20found%20your%20portfolio%20and%20would%20love%20to%20talk%20about%20a%20collaboration!"
+     target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.84.5 3.56 1.36 5.04L2 22l5.13-1.35A9.94 9.94 0 0012 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" fill="#fff" opacity="0.15"/><path d="M8.5 8.7c.2-.5.4-.5.6-.5h.5c.16 0 .38 0 .55.42.2.5.66 1.7.72 1.83.06.13.1.28.02.45-.08.16-.12.27-.24.4-.12.14-.25.32-.36.43-.12.12-.24.25-.1.5.13.24.6 1 1.28 1.6.88.79 1.6 1.04 1.86 1.16.26.12.4.1.55-.06.16-.16.66-.76.83-1.02.18-.26.35-.22.58-.13.24.08 1.5.7 1.75.83.26.13.43.2.5.3.06.12.06.66-.16 1.3-.22.62-1.3 1.2-1.8 1.28-.5.08-1.02.1-1.65-.1-.38-.12-.87-.28-1.5-.55-2.6-1.13-4.3-3.77-4.44-3.95-.13-.18-1.06-1.4-1.06-2.68 0-1.27.66-1.9.9-2.15z" fill="#fff"/></svg>
+  </a>
+
+<script>
+  /* PASTE THE SAME APPS SCRIPT URL YOU USED IN index.html HERE */
+  const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbx9OY05Xl_IYrXp6gwXLThgKLuSbGvDXo42POjoam6UVxhLhqGAz-B6CnDBomXjsjc/exec";
+
+  const footerForm = document.getElementById('footer-form');
+  const ffStatus = document.getElementById('ff-status');
+
+  footerForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    ffStatus.classList.remove('error');
+    if(SHEET_ENDPOINT.includes('PASTE_YOUR')){
+      ffStatus.textContent = 'Form not connected yet — see setup steps.';
+      ffStatus.classList.add('error');
+      return;
+    }
+    const payload = {
+      name: document.getElementById('ff-name').value.trim(),
+      email: document.getElementById('ff-email').value.trim(),
+      message: document.getElementById('ff-message').value.trim(),
+      page: window.location.pathname
+    };
+    ffStatus.textContent = 'Sending...';
+    fetch(SHEET_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    }).then(() => {
+      ffStatus.textContent = 'Thanks! I\'ll get back to you soon.';
+      footerForm.reset();
+    }).catch(err => {
+      console.error(err);
+      ffStatus.textContent = 'Something went wrong. Please try again.';
+      ffStatus.classList.add('error');
+    });
+  });
+</script>
+
+</body>
+</html>

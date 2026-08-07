@@ -1,0 +1,117 @@
+FIREBASE SETUP — Reviews login + approval
+=========================================
+
+You will create a free Firebase project, make a login (email + password)
+for admin.html, then paste the config into this website.
+
+--------------------------------------------------
+STEP 1 — Create a Firebase project
+--------------------------------------------------
+1. Open: https://console.firebase.google.com/
+2. Sign in with your Google account
+3. Click "Add project" (or Create a project)
+4. Name it e.g. neha-portfolio
+5. Google Analytics: optional (you can turn it Off)
+6. Click Create project → Continue
+
+--------------------------------------------------
+STEP 2 — Register a Web app (to get the config)
+--------------------------------------------------
+1. In the project overview, click the Web icon  </>
+2. App nickname: neha-site
+3. Do NOT tick Firebase Hosting (unless you want it)
+4. Click Register app
+5. Copy the firebaseConfig object — it looks like:
+
+   const firebaseConfig = {
+     apiKey: "AIza...",
+     authDomain: "something.firebaseapp.com",
+     projectId: "something",
+     storageBucket: "something.appspot.com",
+     messagingSenderId: "123456789",
+     appId: "1:123456789:web:abc..."
+   };
+
+6. Keep this open — you will paste it into 3 files later
+
+--------------------------------------------------
+STEP 3 — Create your ADMIN LOGIN (email + password)
+--------------------------------------------------
+1. Left menu → Build → Authentication
+2. Click Get started
+3. Open the Sign-in method tab
+4. Enable Email/Password → Save
+5. Open the Users tab
+6. Click Add user
+7. Enter:
+      Email:    (use your email, e.g. nehamishra3778@gmail.com)
+      Password: (choose a strong password — save it somewhere safe)
+8. Click Add user
+
+This email + password is what you type on admin.html to log in.
+
+--------------------------------------------------
+STEP 4 — Create Firestore database
+--------------------------------------------------
+1. Left menu → Build → Firestore Database
+2. Click Create database
+3. Start in production mode → Next
+4. Pick a location close to India (e.g. asia-south1) → Enable
+
+--------------------------------------------------
+STEP 5 — Paste security rules
+--------------------------------------------------
+1. In Firestore → Rules tab
+2. Delete whatever is there
+3. Paste the full contents of firestore.rules from this project folder
+4. Click Publish
+
+--------------------------------------------------
+STEP 6 — Create a composite index (needed for homepage)
+--------------------------------------------------
+After first approved review load, Firebase may show a link in the
+browser console to create an index for:
+  collection: reviews
+  fields: approved Ascending, timestamp Descending
+
+OR create it manually:
+1. Firestore → Indexes → Composite
+2. Collection ID: reviews
+3. Fields: approved (Ascending), timestamp (Descending)
+4. Create
+
+--------------------------------------------------
+STEP 7 — Paste config into your website files
+--------------------------------------------------
+Replace PASTE_YOUR_... in ALL of these with the SAME firebaseConfig:
+
+  1) index.html   (search for: const firebaseConfig)
+  2) admin.html   (search for: const firebaseConfig)
+  3) shop.html    (search for: const firebaseConfig)  — optional for shop
+
+Save the files.
+
+--------------------------------------------------
+STEP 8 — Test
+--------------------------------------------------
+1. Open: http://localhost:8000/admin.html
+2. Log in with the email + password from Step 3
+3. You should see the Reviews dashboard (Pending / Approved)
+4. On the homepage, submit a test review in "Leave a review"
+5. Back in admin.html → Pending → click Approve
+6. Refresh homepage — the review should appear under testimonials
+
+--------------------------------------------------
+WHERE TO APPROVE REVIEWS
+--------------------------------------------------
+  http://localhost:8000/admin.html
+  (or your-live-site.com/admin.html after you upload admin.html too)
+
+Do NOT share admin.html publicly in your nav menu.
+Only you should know the URL + login.
+
+--------------------------------------------------
+WHEN YOU'RE DONE
+--------------------------------------------------
+Paste your firebaseConfig here in chat (or into the 3 files yourself)
+and I can drop it into the project for you.
